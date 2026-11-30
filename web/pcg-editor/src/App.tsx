@@ -1084,7 +1084,7 @@ function PcgEditor() {
     const filename = currentFilename.split(/[\\/]/).pop() || 'graph.pcg';
     const graph = exportGraph(nodes, edges, parameters, subgraphs);
     downloadGraph(graph, filename);
-    setStatus(`Saved as ${filename}`);
+    setStatus(`Download requested: ${filename}`);
   };
 
   const handleShowInProject = async () => {
@@ -1472,7 +1472,7 @@ function PcgEditor() {
       {recoveryError && (
         <div className="pcg-recovery-warning" role="alert">
           {recoveryError === 'save'
-            ? 'Browser recovery could not save your changes. Use File → Save As… before refreshing or closing.'
+            ? 'Browser recovery could not save your changes. Use File → Save As… and confirm the .pcg file downloaded before refreshing or closing.'
             : 'Browser recovery could not clear the previous graph. It may reopen after a refresh.'}
         </div>
       )}
