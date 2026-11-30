@@ -26,14 +26,20 @@ export function loadEditorSession(): EditorSessionData | null {
   }
 }
 
-export function saveEditorSession(data: EditorSessionData): void {
+export function saveEditorSession(data: EditorSessionData): boolean {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    return true;
   } catch {
-    // Quota exceeded or private browsing — ignore.
+    return false;
   }
 }
 
-export function clearEditorSession(): void {
-  localStorage.removeItem(STORAGE_KEY);
+export function clearEditorSession(): boolean {
+  try {
+    localStorage.removeItem(STORAGE_KEY);
+    return true;
+  } catch {
+    return false;
+  }
 }
