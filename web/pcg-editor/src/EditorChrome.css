@@ -66,6 +66,7 @@
 .pcg-preview__parameter-overlay { left: 12px; bottom: 14px; }
 .pcg-status-bar { height: 32px; min-height: 32px; white-space: nowrap; overflow: hidden; gap: 12px; background: #151d26; border-top: 1px solid #293442; color: #94a3b6; font-size: 10px; }
 .pcg-status-bar__shortcuts { margin-left: auto; color: #6e7f94; font-size: 9px; }
+.pcg-recovery-warning { padding: 6px 16px; color: #ffe2a5; background: #302618; border-top: 1px solid #806136; font-size: 12px; flex-shrink: 0; }
 .pcg-workspace-status { display: flex; gap: 24px; align-items: center; height: 26px; flex: 0 0 26px; padding: 0 16px 0 82px; color: #708196; font-size: 10px; }
 .pcg-workspace-status__message { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pcg-agent { max-width: 30vw; min-width: 280px; }

@@ -10,6 +10,16 @@ export interface EditorSessionData {
   nodeCounter: number;
 }
 
+// A node-free graph can still contain authored parameters or subgraphs.
+export function persistEditorSession(data: EditorSessionData): 'save' | 'clear' | null {
+  const { graph, filename } = data;
+  if (!filename && !graph.nodes.length && !graph.edges.length &&
+      !graph.parameters?.length && !graph.subgraphs?.length) {
+    return clearEditorSession() ? null : 'clear';
+  }
+  return saveEditorSession(data) ? null : 'save';
+}
+
 export function loadEditorSession(): EditorSessionData | null {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -26,14 +36,20 @@ export function loadEditorSession(): EditorSessionData | null {
   }
 }
 
-export function saveEditorSession(data: EditorSessionData): void {
+export function saveEditorSession(data: EditorSessionData): boolean {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    return true;
   } catch {
-    // Quota exceeded or private browsing — ignore.
+    return false;
   }
 }
 
-export function clearEditorSession(): void {
-  localStorage.removeItem(STORAGE_KEY);
+export function clearEditorSession(): boolean {
+  try {
+    localStorage.removeItem(STORAGE_KEY);
+    return true;
+  } catch {
+    return false;
+  }
 }

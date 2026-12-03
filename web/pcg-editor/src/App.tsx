@@ -32,7 +32,7 @@ import { defaultData } from './graphSchema';
 import type { GraphParameter, GraphSubgraph, GraphNode, GraphEdge } from './graphSchema';
 import { exportGraph, downloadGraph, saveGraphToFile, revealInFinder } from './exportGraph';
 import { importGraphFromFile, parseGraphJson, syncNodeCounterFromNodes } from './importGraph';
-import { clearEditorSession, loadEditorSession, saveEditorSession } from './editorSession';
+import { clearEditorSession, loadEditorSession, persistEditorSession } from './editorSession';
 import { isValidConnection } from './connectionValidation';
 import {
   SubgraphsContext,
@@ -158,9 +158,8 @@ function restoreEditorSession() {
 }
 
 function PcgEditor() {
-  const restoredRef = useRef(restoreEditorSession());
+  const [restored] = useState(restoreEditorSession);
   const editorSessionIdRef = useRef(crypto.randomUUID());
-  const restored = restoredRef.current;
 
   const [nodes, setNodes, onNodesChange] = useNodesState(restored?.nodes ?? initialNodes);
   const [edges, setEdges, onEdgesChange] = useEdgesState(restored?.edges ?? initialEdges);
@@ -185,6 +184,7 @@ function PcgEditor() {
       ? `Restored last session${restored.filename ? `: ${restored.filename}` : ''} (${restored.nodes.length} nodes)`
       : '',
   );
+  const [recoveryError, setRecoveryError] = useState<'save' | 'clear' | null>(null);
   const [searchConfig, setSearchConfig] = useState<SearchPanelConfig | null>(null);
   const [contextMenu, setContextMenu] = useState<{ x: number; y: number; nodeId: string } | null>(null);
   const [currentFilename, setCurrentFilename] = useState<string>(restored?.filename ?? '');
@@ -1076,7 +1076,7 @@ function PcgEditor() {
     setPreviewParameterValuesByScope({});
     setCurrentFilename('');
     nodeCounter = 100;
-    clearEditorSession();
+    setRecoveryError(clearEditorSession() ? null : 'clear');
     setStatus('New graph created');
   };
 
@@ -1084,7 +1084,7 @@ function PcgEditor() {
     const filename = currentFilename.split(/[\\/]/).pop() || 'graph.pcg';
     const graph = exportGraph(nodes, edges, parameters, subgraphs);
     downloadGraph(graph, filename);
-    setStatus(`Saved as ${filename}`);
+    setStatus(`Download requested: ${filename}`);
   };
 
   const handleShowInProject = async () => {
@@ -1201,15 +1201,11 @@ function PcgEditor() {
       return;
     }
     const timer = setTimeout(() => {
-      if (nodes.length === 0 && !currentFilename) {
-        clearEditorSession();
-        return;
-      }
-      saveEditorSession({
+      setRecoveryError(persistEditorSession({
         graph: exportGraph(nodes, edges, parameters, subgraphs),
         filename: currentFilename,
         nodeCounter,
-      });
+      }));
     }, 500);
     return () => clearTimeout(timer);
   }, [nodes, edges, parameters, subgraphs, currentFilename]);
@@ -1468,6 +1464,13 @@ function PcgEditor() {
         )}
       </div>
 
+      {recoveryError && (
+        <div className="pcg-recovery-warning" role="alert">
+          {recoveryError === 'save'
+            ? 'Browser recovery could not save your changes. Use File → Save As… and confirm the .pcg file downloaded before refreshing or closing.'
+            : 'Browser recovery could not clear the previous graph. It may reopen after a refresh.'}
+        </div>
+      )}
       <footer className="pcg-workspace-status"><span className="pcg-workspace-status__message" role="status" title={status}>{status || 'Ready'}</span><span>PICG · Graph editor</span></footer>
 
       {/* Floating: Node Search Panel */}
