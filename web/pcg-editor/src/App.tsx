@@ -32,7 +32,7 @@ import { defaultData } from './graphSchema';
 import type { GraphParameter, GraphSubgraph, GraphNode, GraphEdge } from './graphSchema';
 import { exportGraph, downloadGraph, saveGraphToFile, revealInFinder } from './exportGraph';
 import { importGraphFromFile, parseGraphJson, syncNodeCounterFromNodes } from './importGraph';
-import { clearEditorSession, loadEditorSession, saveEditorSession } from './editorSession';
+import { clearEditorSession, loadEditorSession, persistEditorSession } from './editorSession';
 import { isValidConnection } from './connectionValidation';
 import {
   SubgraphsContext,
@@ -1201,16 +1201,11 @@ function PcgEditor() {
       return;
     }
     const timer = setTimeout(() => {
-      if (nodes.length === 0 && !currentFilename) {
-        setRecoveryError(clearEditorSession() ? null : 'clear');
-        return;
-      }
-      const saved = saveEditorSession({
+      setRecoveryError(persistEditorSession({
         graph: exportGraph(nodes, edges, parameters, subgraphs),
         filename: currentFilename,
         nodeCounter,
-      });
-      setRecoveryError(saved ? null : 'save');
+      }));
     }, 500);
     return () => clearTimeout(timer);
   }, [nodes, edges, parameters, subgraphs, currentFilename]);

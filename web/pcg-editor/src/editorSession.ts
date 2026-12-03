@@ -10,6 +10,16 @@ export interface EditorSessionData {
   nodeCounter: number;
 }
 
+// A node-free graph can still contain authored parameters or subgraphs.
+export function persistEditorSession(data: EditorSessionData): 'save' | 'clear' | null {
+  const { graph, filename } = data;
+  if (!filename && !graph.nodes.length && !graph.edges.length &&
+      !graph.parameters?.length && !graph.subgraphs?.length) {
+    return clearEditorSession() ? null : 'clear';
+  }
+  return saveEditorSession(data) ? null : 'save';
+}
+
 export function loadEditorSession(): EditorSessionData | null {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);

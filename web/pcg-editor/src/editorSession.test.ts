@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { clearEditorSession, loadEditorSession, saveEditorSession } from './editorSession';
+import { clearEditorSession, loadEditorSession, persistEditorSession, saveEditorSession } from './editorSession';
 import type { EditorSessionData } from './editorSession';
 
 const oldSession: EditorSessionData = {
@@ -23,6 +23,43 @@ function installStorage() {
 afterEach(() => vi.unstubAllGlobals());
 
 describe('browser editor recovery', () => {
+  it('persists an unnamed graph with parameters but no nodes', () => {
+    installStorage();
+    const data: EditorSessionData = {
+      ...oldSession, filename: '',
+      graph: {
+        ...oldSession.graph,
+        parameters: [{
+          id: 'probe', name: 'Width', type: 'number', default: 42, exposed: true,
+          targetNode: '', targetProperty: '', hasRange: false, min: 0, max: 1,
+        }],
+      },
+    };
+    expect(persistEditorSession(data)).toBeNull();
+    expect(loadEditorSession()).toEqual(data);
+  });
+
+  it('persists detached subgraph definitions in an unnamed graph', () => {
+    installStorage();
+    const data: EditorSessionData = {
+      ...oldSession, filename: '',
+      graph: {
+        ...oldSession.graph, version: '2.0',
+        subgraphs: [{ id: 'scope', name: 'Detached', inputs: [], outputs: [], nodes: [], edges: [] }],
+      },
+    };
+    expect(persistEditorSession(data)).toBeNull();
+    expect(loadEditorSession()).toEqual(data);
+  });
+
+  it('preserves a named empty graph and clears a truly empty untitled graph', () => {
+    installStorage();
+    expect(persistEditorSession(oldSession)).toBeNull();
+    expect(loadEditorSession()).toEqual(oldSession);
+    expect(persistEditorSession({ ...oldSession, filename: '' })).toBeNull();
+    expect(loadEditorSession()).toBeNull();
+  });
+
   it('reports a failed write and leaves the last good graph intact', () => {
     const storage = installStorage();
     expect(saveEditorSession(oldSession)).toBe(true);
